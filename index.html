@@ -169,6 +169,11 @@
     .totals { padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
     .total-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
     .total-row:last-child { margin-bottom: 0; color: var(--cyan); font-size: 1.08rem; font-weight: 850; }
+    .payment-info { display: grid; gap: 9px; padding: 14px; border: 1px solid #10b98177; border-radius: 12px; background: #10b98114; }
+    .payment-info h3 { margin: 0; color: #34d399; font-size: .98rem; }
+    .payment-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border-radius: 8px; background: #0005; }
+    .payment-row small { display: block; color: var(--muted); }
+    .payment-row strong { overflow-wrap: anywhere; }
     .selection-note { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: .86rem; }
     .toast {
       position: fixed; z-index: 100; bottom: 20px; left: 50%; max-width: calc(100vw - 32px);
@@ -259,7 +264,7 @@
   </main>
 
   <footer id="siteFooter">
-  <p><strong>Aviso importante:</strong> esta página es informativa. La selección de entradas no constituye una reserva ni procesa pagos. Confirma disponibilidad, precios y compra en la página oficial de cada evento.</p>
+  <p><strong>Aviso importante:</strong> esta página muestra datos de Pago Móvil, pero no procesa ni confirma pagos automáticamente. La disponibilidad y la compra deben confirmarse manualmente con el vendedor.</p>
   </footer>
 
   <div class="overlay" id="overlay" hidden aria-hidden="true"></div>
@@ -291,6 +296,7 @@
       { id: "ev-lasso", title: "Lasso: Una Más y Nos Vamos", venue: "Universidad Metropolitana", date: "1 May", city: "Caracas", price: 63.5, note: "Precio publicado con impuestos incluidos" },
       { id: "ev-pcm", title: "Puras Cosas Maravillosas", venue: "Centro Cultural Chacao", date: "6 Jun", city: "Caracas", price: 50, note: "Entrada desde $50 REF" }
     ];
+    const pagoMovil = { ci: "32771532", bank: "Banco Venezolano de Crédito", phone: "0416-3297239" };
     const $ = (id) => document.getElementById(id);
     let selectedDate = dates[0], rate = 1000, cart = [], returnFocus = null, toastTimer;
 
@@ -307,6 +313,21 @@
       $("toast").classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
+    }
+    async function copyPayment(value, label) {
+      try {
+        if (!navigator.clipboard) throw new Error("Clipboard API no disponible");
+        await navigator.clipboard.writeText(String(value));
+        toast(label + " copiado");
+      } catch {
+        toast("No se pudo copiar " + label.toLowerCase());
+      }
+    }
+    function paymentRow(label, value) {
+      return `<div class="payment-row">
+        <div><small>${esc(label)}</small><strong>${esc(value)}</strong></div>
+        <button class="btn secondary small" type="button" onclick="copyPayment('${esc(value)}','${esc(label)}')">Copiar</button>
+      </div>`;
     }
     function renderDates() {
       $("dateSelector").innerHTML = dates.map((date) =>
@@ -359,7 +380,7 @@
               </div>`
             : `<button class="btn cyan small" type="button" aria-label="Agregar entrada para ${esc(event.title)}"
                 onclick="add('${event.id}', '${event.title}', 'General', ${event.price}, '${event.date}')">+ Agregar al carrito</button>`}
-          ${event.url ? `<a class="btn secondary small" href="${esc(event.url)}" target="_blank" rel="noopener noreferrer">Ver disponibilidad y comprar ↗</a>` : ""}
+          ${event.url ? `<a class="btn secondary small" href="${esc(event.url)}" target="_blank" rel="noopener noreferrer">Ver detalles oficiales ↗</a>` : ""}
         </article>`).join("") : `<p class="muted">No se encontraron eventos con ese filtro.</p>`;
     }
     function quantity() { return cart.reduce((sum, item) => sum + item.qty, 0); }
@@ -402,7 +423,14 @@
           <div class="total-row"><span>Total REF</span><strong>$${amount} REF</strong></div>
           <div class="total-row"><span>Total estimado</span><span>${bs(bolivares)}</span></div>
         </div>
-        <p class="selection-note">Esta selección es solo una estimación: no reserva ni compra entradas. Verifica el precio final y completa la compra en la página oficial del evento.</p>`;
+        <section class="payment-info" aria-labelledby="paymentTitle">
+          <h3 id="paymentTitle">📲 Datos para Pago Móvil</h3>
+          ${paymentRow("Cédula (C.I.)", pagoMovil.ci)}
+          ${paymentRow("Banco", pagoMovil.bank)}
+          ${paymentRow("Teléfono", pagoMovil.phone)}
+          ${paymentRow("Monto estimado", bs(bolivares))}
+        </section>
+        <p class="selection-note">Realiza el pago por el monto indicado. Esta página no verifica ni confirma la transferencia; la compra debe coordinarse y confirmarse manualmente con el vendedor.</p>`;
     }
     function toggleCart(open) {
       const drawer = $("drawer");
