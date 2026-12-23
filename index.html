@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d14">
+  <meta name="description" content="Cartelera de eventos en Venezuela y reservas de entradas con Pago Móvil.">
+  <title>Ticketmundo VE — Eventos y entradas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d14;
+      --surface: #131622;
+      --surface-2: #1b2030;
+      --border: #343b53;
+      --text: #f3f5fa;
+      --muted: #b2bad0;
+      --purple: #7c3aed;
+      --cyan: #31cde4;
+      --pink: #ec4899;
+      --green: #10b981;
+      --focus: #fbbf24;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 90% 0, #48227755, transparent 38rem),
+        radial-gradient(ellipse at 0 70%, #07536333, transparent 35rem),
+        var(--bg);
+      font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .skip {
+      position: fixed; z-index: 300; top: 8px; left: 8px;
+      padding: 10px 14px; border-radius: 8px; background: white; color: #111;
+      transform: translateY(-160%);
+    }
+    .skip:focus { transform: translateY(0); }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      border-bottom: 1px solid var(--border);
+      background: #0b0d14ed; backdrop-filter: blur(14px);
+    }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 850; letter-spacing: -.04em; }
+    .brand-icon {
+      display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+    }
+    .brand span { color: var(--cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .rate {
+      display: flex; align-items: center; gap: 7px; padding: 6px 10px;
+      border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+      color: var(--muted); font-size: .85rem;
+    }
+    input, select {
+      min-height: 42px; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; color: var(--text); background: var(--surface);
+    }
+    .rate input { width: 82px; min-height: 32px; padding: 4px 7px; text-align: right; font-weight: 700; }
+    .btn {
+      min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid transparent; border-radius: 10px; padding: 9px 15px;
+      cursor: pointer; font-weight: 750; transition: transform .15s, opacity .15s;
+    }
+    .btn:hover { opacity: .9; }
+    .btn:active { transform: scale(.98); }
+    .primary { color: white; background: linear-gradient(135deg, var(--purple), var(--pink)); }
+    .secondary { border-color: var(--border); background: var(--surface-2); }
+    .cyan { color: #061318; background: var(--cyan); }
+    .green { color: #041d15; background: var(--green); }
+    .small { min-height: 34px; padding: 6px 10px; font-size: .82rem; }
+    .count { padding: 1px 7px; border-radius: 999px; background: white; color: #111; font-size: .78rem; }
+    main { padding-block: 34px 60px; }
+    section { margin-bottom: 42px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 6px; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.04em; }
+    h2 { font-size: 1.5rem; letter-spacing: -.02em; }
+    .hero {
+      overflow: hidden; position: relative; padding: clamp(22px, 5vw, 42px);
+      border: 1px solid #874bef88; border-radius: 24px;
+      background: linear-gradient(120deg, #512b8c88, #a52e7444 52%, #131622f5 90%);
+      box-shadow: 0 24px 70px #0006;
+    }
+    .hero::after {
+      content: "♫"; position: absolute; right: 4%; top: -35px;
+      color: #ffffff0a; font-size: clamp(12rem, 30vw, 24rem); line-height: 1;
+      pointer-events: none;
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .eyebrow {
+      display: inline-flex; padding: 5px 12px; margin-bottom: 16px;
+      border: 1px solid #31cde477; border-radius: 999px; background: #31cde422;
+      color: var(--cyan); font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    }
+    .meta, .sub { color: var(--muted); }
+    .meta { margin-bottom: 20px; }
+    .date-label { margin-bottom: 6px; font-weight: 700; }
+    .dates { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .date {
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 13px;
+      background: var(--surface); cursor: pointer; font-weight: 650;
+    }
+    .date[aria-pressed="true"] { border-color: var(--purple); background: var(--purple); }
+    .notice { margin-bottom: 22px; padding: 12px 15px; border: 1px solid var(--border); border-radius: 12px; background: #080a10a6; color: #e2e7f4; font-size: .9rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+    .card, .panel {
+      min-width: 0; border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .card {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+      padding: 18px; transition: border-color .15s, transform .15s;
+    }
+    .card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .tier-name, .event-title { margin-bottom: 3px; font-weight: 850; }
+    .tier-name { font-size: 1.1rem; }
+    .muted, .tier-desc, .event-info, .event-note { color: var(--muted); }
+    .tier-desc, .event-info { font-size: .88rem; }
+    .event-title { margin-top: 5px; font-size: 1.1rem; }
+    .event-city { color: #ff78b6; font-size: .78rem; font-weight: 800; text-transform: uppercase; }
+    .event-note { margin-top: 5px; font-size: .8rem; }
+    .ticket-options { display: grid; gap: 8px; }
+    .ticket-option {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .ticket-option-name { font-size: .85rem; font-weight: 750; }
+    .ticket-option-price { color: var(--cyan); font-size: .85rem; font-weight: 800; }
+    .price { font-size: 1.35rem; font-weight: 900; }
+    .bs { color: var(--cyan); font-size: .9rem; font-weight: 750; }
+    .section-head { margin-bottom: 5px; }
+    .sub { margin-bottom: 18px; }
+    .filters { display: flex; gap: 10px; margin-bottom: 16px; }
+    .filters input { flex: 1; min-width: 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+    .panel { padding: 20px; }
+    .panel h2 { margin-bottom: 6px; font-size: 1.2rem; }
+    .converter { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .converter label, .field label { display: block; margin-bottom: 5px; color: var(--muted); font-size: .84rem; }
+    .converter input { width: 100%; }
+    .info-list { display: grid; gap: 8px; padding-left: 20px; color: #e2e7f4; }
+    footer { border-top: 1px solid var(--border); padding: 24px 20px; color: var(--muted); text-align: center; font-size: .85rem; }
+    footer p { max-width: 900px; margin: auto; }
+    .overlay { position: fixed; z-index: 40; inset: 0; background: #000a; }
+    .overlay[hidden] { display: none; }
+    .drawer {
+      position: fixed; z-index: 50; inset: 0 0 0 auto; width: min(440px, 100vw);
+      display: flex; flex-direction: column; border-left: 1px solid var(--border);
+      background: #0f121c; transform: translateX(100%); visibility: hidden;
+      transition: transform .24s ease, visibility .24s;
+    }
+    .drawer.open { transform: translateX(0); visibility: visible; transition-delay: 0s; }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--border); }
+    .drawer-head h2 { margin: 0; font-size: 1.1rem; }
+    .drawer-body { display: flex; flex: 1; flex-direction: column; gap: 13px; overflow-y: auto; padding: 16px 18px; }
+    .cart-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .qty { display: flex; align-items: center; gap: 6px; }
+    .qty button { width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-2); cursor: pointer; }
+    .totals { padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+    .total-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .total-row:last-child { margin-bottom: 0; color: var(--cyan); font-size: 1.08rem; font-weight: 850; }
+    .selection-note { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: .86rem; }
+    .toast {
+      position: fixed; z-index: 100; bottom: 20px; left: 50%; max-width: calc(100vw - 32px);
+      padding: 10px 16px; border: 1px solid var(--cyan); border-radius: 999px;
+      background: #1e2438; text-align: center; transform: translate(-50%, 80px); transition: transform .2s;
+    }
+    .toast.show { transform: translate(-50%, 0); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 600px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      .nav { padding-block: 10px; flex-wrap: wrap; }
+      .nav-actions { width: 100%; justify-content: space-between; }
+      .filters { flex-direction: column; }
+      .converter { grid-template-columns: 1fr; }
+      .hero { border-radius: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido principal</a>
+  <header id="siteHeader">
+    <nav class="nav wrap" aria-label="Navegación principal">
+      <a class="brand" href="#" aria-label="Ticketmundo VE, inicio" style="color:inherit;text-decoration:none">
+        <span class="brand-icon" aria-hidden="true">🎫</span>
+        <span>Ticket<span>mundo</span> VE</span>
+      </a>
+      <div class="nav-actions">
+        <div class="rate">
+          <label for="rateInput">1 REF =</label>
+          <input id="rateInput" type="number" min="1" step="1" value="1000" inputmode="decimal" aria-label="Tasa de bolívares por REF">
+          <span>Bs</span>
+        </div>
+        <button class="btn primary" id="cartButton" type="button" aria-controls="drawer" aria-expanded="false">
+          <span aria-hidden="true">🛒</span> Mi selección <span class="count" id="cartCount" aria-label="0 entradas">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap" id="main">
+    <section class="hero" aria-labelledby="heroTitle">
+      <span class="eyebrow">Evento destacado · 2027</span>
+      <h1 id="heroTitle">Rawayana — ¿Dónde es el after?</h1>
+      <p class="meta">📍 Estadio Monumental Simón Bolívar · La Rinconada, Caracas</p>
+      <p class="date-label" id="dateLabel">Selecciona una fecha:</p>
+      <div class="dates" id="dateSelector" role="group" aria-labelledby="dateLabel"></div>
+      <div class="notice">⚠️ <strong>Condiciones:</strong> máximo <strong>4 entradas por persona</strong> · 10 minutos para completar el pago tras la fila virtual · $1 por boleto destinado a <strong>Fundación El After</strong>.</div>
+      <div class="cards" id="tiers" aria-label="Localidades de Rawayana"></div>
+    </section>
+
+    <section aria-labelledby="eventsHeading">
+      <h2 class="section-head" id="eventsHeading">📅 Cartelera de eventos</h2>
+      <p class="sub">Explora próximos eventos en Venezuela. Agrega entradas al carrito para calcular tu Pago Móvil en Bs.</p>
+      <div class="filters">
+        <label class="sr-only" for="search">Buscar evento o recinto</label>
+        <input id="search" type="search" placeholder="Buscar evento o recinto...">
+        <label class="sr-only" for="city">Filtrar por ciudad</label>
+        <select id="city">
+          <option value="all">Todas las ciudades</option>
+          <option value="Caracas">Caracas</option>
+          <option value="Valencia">Valencia</option>
+        </select>
+      </div>
+      <div class="cards" id="events" aria-live="polite"></div>
+    </section>
+
+    <section class="two-col" aria-label="Conversor e información">
+      <div class="panel">
+        <h2>💱 Conversor REF / Bs</h2>
+        <p class="muted">Conversión usando la tasa activa de la barra superior.</p>
+        <div class="converter">
+          <div><label for="convRef">Monto en REF (USD)</label><input id="convRef" type="number" min="0" step="1" value="55" inputmode="decimal"></div>
+          <div><label for="convBs">Equivalente en Bs</label><input id="convBs" type="number" min="0" step="100" value="55000" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>ℹ️ Información de la plataforma</h2>
+        <ul class="info-list">
+          <li><strong>E-tickets digitales:</strong> gestión con código QR para control de acceso.</li>
+          <li><strong>Pago Móvil:</strong> reporta tu referencia dentro del carrito.</li>
+          <li><strong>Soluciones para productores:</strong> venta, analítica, cupones y control de acceso.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter">
+  <p><strong>Aviso importante:</strong> esta página es informativa. La selección de entradas no constituye una reserva ni procesa pagos. Confirma disponibilidad, precios y compra en la página oficial de cada evento.</p>
+  </footer>
+
+  <div class="overlay" id="overlay" hidden aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" inert>
+    <div class="drawer-head">
+    <h2 id="drawerTitle">🛒 Tu selección (máx. 4)</h2>
+      <button class="btn secondary small" id="closeCart" type="button">✕ Cerrar</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    const dates = ["2 de abril de 2027", "3 de abril de 2027", "4 de abril de 2027", "9 de abril de 2027", "10 de abril de 2027", "11 de abril de 2027"];
+    const tiers = [
+      { id: "raw-high", name: "High", desc: "Grada superior · Vista general", price: 31 },
+      { id: "raw-break", name: "Dame un break", desc: "Localidad intermedia", price: 55 },
+      { id: "raw-conga", name: "Conga", desc: "Pista de baile", price: 99 },
+      { id: "raw-coronando", name: "Coronando", desc: "Zona preferencial", price: 179 },
+      { id: "raw-bendito", name: "Bendito", desc: "Experiencia VIP", price: 221 }
+    ];
+    const events = [
+      { id: "ev-carlos", title: "Carlos Jelambi Va Tarde", venue: "Pizpa Comedy Club", date: "23 Dic", city: "Caracas", price: 20, note: "Entrada general (referencial)" },
+      { id: "ev-delarose", title: "De La Rose - Valencia", venue: "Forum de Valencia", date: "13 Feb", city: "Valencia", price: 20, url: "https://delarose-int.ticketmundo.com.ve/show/de-la-rose/14952?host=217f2a887564b39741016a6f8d0e87f22b0acaa6", note: "Precios referenciales; confirma disponibilidad y cargos en la página oficial.", tickets: [
+        { id: "general-etapa-1", name: "General · etapa 1", price: 20 },
+        { id: "vip", name: "VIP", price: 80 }
+      ] },
+      { id: "ev-mesoneros", title: "Los Mesoneros Tour Venezuela", venue: "Pepsi Music Hall", date: "25 Feb", city: "Caracas", price: 30, note: "General etapa 1 desde REF 30 · VIP etapa 1 REF 55" },
+      { id: "ev-lasso", title: "Lasso: Una Más y Nos Vamos", venue: "Universidad Metropolitana", date: "1 May", city: "Caracas", price: 63.5, note: "Precio publicado con impuestos incluidos" },
+      { id: "ev-pcm", title: "Puras Cosas Maravillosas", venue: "Centro Cultural Chacao", date: "6 Jun", city: "Caracas", price: 50, note: "Entrada desde $50 REF" }
+    ];
+    const $ = (id) => document.getElementById(id);
+    let selectedDate = dates[0], rate = 1000, cart = [], returnFocus = null, toastTimer;
+
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+    function bs(value) {
+      return new Intl.NumberFormat("es-VE", { maximumFractionDigits: 2 }).format(value) + " Bs";
+    }
+    function toast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
+    }
+    function renderDates() {
+      $("dateSelector").innerHTML = dates.map((date) =>
+        `<button class="date" type="button" aria-pressed="${date === selectedDate}" onclick="selectDate('${date}')">${date}</button>`
+      ).join("");
+    }
+    function selectDate(date) {
+      selectedDate = date;
+      renderDates();
+      renderTiers();
+      toast("Fecha seleccionada: " + date);
+    }
+    function renderTiers() {
+      $("tiers").innerHTML = tiers.map((tier) => `
+        <article class="card">
+          <div><div class="tier-name">${esc(tier.name)}</div><div class="tier-desc">${esc(tier.desc)}</div></div>
+          <div><div class="price">$${tier.price} REF</div><div class="bs">${bs(tier.price * rate)}</div></div>
+          <button class="btn primary small" type="button" aria-label="Agregar ${esc(tier.name)} para el ${esc(selectedDate)}"
+            onclick="add('${tier.id}', 'Rawayana 2027', '${tier.name}', ${tier.price}, '${selectedDate}')">+ Agregar</button>
+        </article>`).join("");
+    }
+    function renderEvents() {
+      const query = $("search").value.toLowerCase().trim(), city = $("city").value;
+      const visible = events.filter((event) =>
+        (city === "all" || city === event.city) &&
+        (event.title.toLowerCase().includes(query) || event.venue.toLowerCase().includes(query))
+      );
+      $("events").innerHTML = visible.length ? visible.map((event) => `
+        <article class="card">
+          <div><div class="event-city">📍 ${esc(event.city)} · ${esc(event.date)}</div>
+            <h3 class="event-title">${esc(event.title)}</h3><div class="event-info">${esc(event.venue)}</div></div>
+          <div>
+            ${event.tickets
+              ? `<div class="price">$${Math.min(...event.tickets.map((ticket) => ticket.price))}–$${Math.max(...event.tickets.map((ticket) => ticket.price))} REF</div>`
+              : `<div class="price">$${event.price} REF</div>`}
+            ${event.tickets
+              ? `<div class="event-note">Elige tu localidad. Precio y disponibilidad sujetos a cambios.</div>`
+              : `<div class="bs">${bs(event.price * rate)}</div><div class="event-note">${esc(event.note)}</div>`}
+          </div>
+          ${event.tickets
+            ? `<div class="ticket-options" aria-label="Localidades para ${esc(event.title)}">
+                ${event.tickets.map((ticket) => `
+                  <div class="ticket-option">
+                    <div><div class="ticket-option-name">${esc(ticket.name)}</div>
+                      <div class="ticket-option-price">${ticket.price} REF · ${bs(ticket.price * rate)}</div></div>
+                    <button class="btn cyan small" type="button"
+                      aria-label="Agregar ${esc(ticket.name)} para ${esc(event.title)}"
+                      onclick="add('${event.id}-${ticket.id}', '${event.title}', '${ticket.name}', ${ticket.price}, '${event.date}')">Agregar</button>
+                  </div>`).join("")}
+              </div>`
+            : `<button class="btn cyan small" type="button" aria-label="Agregar entrada para ${esc(event.title)}"
+                onclick="add('${event.id}', '${event.title}', 'General', ${event.price}, '${event.date}')">+ Agregar al carrito</button>`}
+          ${event.url ? `<a class="btn secondary small" href="${esc(event.url)}" target="_blank" rel="noopener noreferrer">Ver disponibilidad y comprar ↗</a>` : ""}
+        </article>`).join("") : `<p class="muted">No se encontraron eventos con ese filtro.</p>`;
+    }
+    function quantity() { return cart.reduce((sum, item) => sum + item.qty, 0); }
+    function total() { return cart.reduce((sum, item) => sum + item.price * item.qty, 0); }
+    function add(id, eventName, tierName, price, date) {
+      if (quantity() >= 4) return toast("Límite máximo: 4 entradas por persona");
+      const key = id + "-" + date, item = cart.find((entry) => entry.key === key);
+      if (item) item.qty++;
+      else cart.push({ key, eventName, tierName, price, date, qty: 1 });
+      renderCart();
+      toast("Agregado: " + eventName);
+    }
+    function changeQty(key, delta) {
+      const item = cart.find((entry) => entry.key === key);
+      if (!item) return;
+      if (delta > 0 && quantity() >= 4) return toast("Límite máximo: 4 entradas por persona");
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter((entry) => entry.key !== key);
+      renderCart();
+    }
+    function renderCart() {
+      const count = quantity();
+      $("cartCount").textContent = count;
+      $("cartCount").setAttribute("aria-label", count + (count === 1 ? " entrada" : " entradas"));
+      if (!cart.length) {
+        $("drawerBody").innerHTML = `<p class="muted" style="text-align:center;margin-top:35px">Tu selección está vacía. Explora la cartelera y añade entradas para estimar el total.</p>`;
+        return;
+      }
+      const amount = total(), bolivares = amount * rate;
+      $("drawerBody").innerHTML = `
+        ${cart.map((item) => `<article class="cart-item">
+          <div><strong>${esc(item.eventName)} — ${esc(item.tierName)}</strong><div class="muted">${esc(item.date)}</div>
+            <div class="bs">$${item.price} REF · ${bs(item.price * rate)}</div></div>
+          <div class="qty"><button type="button" aria-label="Quitar una entrada de ${esc(item.eventName)}" onclick="changeQty('${esc(item.key)}',-1)">−</button>
+            <span aria-live="polite">${item.qty}</span>
+            <button type="button" aria-label="Agregar una entrada de ${esc(item.eventName)}" onclick="changeQty('${esc(item.key)}',1)">+</button></div>
+        </article>`).join("")}
+        <div class="totals" aria-label="Resumen del pedido">
+          <div class="total-row"><span>Entradas</span><strong>${count} / 4</strong></div>
+          <div class="total-row"><span>Total REF</span><strong>$${amount} REF</strong></div>
+          <div class="total-row"><span>Total estimado</span><span>${bs(bolivares)}</span></div>
+        </div>
+        <p class="selection-note">Esta selección es solo una estimación: no reserva ni compra entradas. Verifica el precio final y completa la compra en la página oficial del evento.</p>`;
+    }
+    function toggleCart(open) {
+      const drawer = $("drawer");
+      if (open) {
+        returnFocus = document.activeElement;
+        $("overlay").hidden = false;
+        drawer.inert = false;
+        drawer.setAttribute("aria-hidden", "false");
+        drawer.classList.add("open");
+        $("cartButton").setAttribute("aria-expanded", "true");
+        $("siteHeader").inert = $("main").inert = $("siteFooter").inert = true;
+        $("closeCart").focus();
+      } else {
+        drawer.classList.remove("open");
+        drawer.inert = true;
+        drawer.setAttribute("aria-hidden", "true");
+        $("cartButton").setAttribute("aria-expanded", "false");
+        $("siteHeader").inert = $("main").inert = $("siteFooter").inert = false;
+        $("overlay").hidden = true;
+        if (returnFocus) returnFocus.focus();
+      }
+    }
+    $("cartButton").addEventListener("click", () => toggleCart(true));
+    $("closeCart").addEventListener("click", () => toggleCart(false));
+    $("overlay").addEventListener("click", () => toggleCart(false));
+    document.addEventListener("keydown", (event) => {
+      if (!$("drawer").classList.contains("open")) return;
+      if (event.key === "Escape") toggleCart(false);
+      if (event.key === "Tab") {
+        const nodes = [...$("drawer").querySelectorAll('button:not([disabled]), input:not([disabled])')]
+          .filter((node) => node.offsetParent !== null);
+        if (!nodes.length) return;
+        if (event.shiftKey && document.activeElement === nodes[0]) { event.preventDefault(); nodes.at(-1).focus(); }
+        else if (!event.shiftKey && document.activeElement === nodes.at(-1)) { event.preventDefault(); nodes[0].focus(); }
+      }
+    });
+    $("rateInput").addEventListener("input", (event) => {
+      const value = Number(event.target.value);
+      rate = Number.isFinite(value) && value > 0 ? value : 1000;
+      renderTiers(); renderEvents(); renderCart();
+      $("convBs").value = Math.round((Number($("convRef").value) || 0) * rate);
+    });
+    $("convRef").addEventListener("input", (event) => { $("convBs").value = Math.round((Number(event.target.value) || 0) * rate); });
+    $("convBs").addEventListener("input", (event) => { $("convRef").value = ((Number(event.target.value) || 0) / rate).toFixed(2); });
+    $("search").addEventListener("input", renderEvents);
+    $("city").addEventListener("change", renderEvents);
+    renderDates(); renderTiers(); renderEvents(); renderCart();
+  </script>
+</body>
+</html>
